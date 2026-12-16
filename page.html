@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nova Phone</title><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:#10131c;display:grid;place-items:center;min-height:100vh}
+#ph{width:min(390px,100vw);height:min(820px,100vh);border-radius:44px;border:5px solid #333a4a;overflow:hidden;position:relative;color:var(--t);--bg:#f2f3f7;--c:#fff;--t:#14161c}
+#ph.dark{--bg:#000;--c:#1b1d24;--t:#f4f5f8}
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .45s cubic-bezier(.2,.9,.2,1),opacity .3s}
+#home,#lock{background:var(--wp);color:#fff;padding:44px 18px 18px}
+#bar{position:absolute;top:0;left:0;right:0;height:38px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600;z-index:9;cursor:pointer;color:#fff;text-shadow:0 0 3px #000}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;align-content:start}
+.ic{background:none;border:0;color:inherit;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .15s}
+.ic:active{transform:scale(.88)}
+.ic b{width:60px;height:60px;border-radius:22px;display:grid;place-items:center;font-size:30px}
+#dock{margin-top:auto;background:#ffffff30;backdrop-filter:blur(20px);border-radius:30px;padding:12px}
+#app{background:var(--bg);transform:translateY(100%) scale(.8);opacity:0;padding-top:38px}
+#app.on{transform:none;opacity:1}
+h1{font-size:30px;padding:36px 22px 14px}
+#body{flex:1;overflow:auto;padding:0 14px 14px}
+.card{background:var(--c);border-radius:24px;margin-bottom:12px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 18px;width:100%;background:none;border:0;border-bottom:1px solid #8882;color:var(--t);font-size:15px;text-align:left;cursor:pointer}
+button.p{background:#2f6bff;color:#fff;border:0;border-radius:20px;padding:11px 20px;font-size:15px;cursor:pointer}
+input,textarea{width:100%;padding:13px;border-radius:16px;border:1px solid #8886;background:var(--c);color:var(--t);font-size:15px;margin-bottom:10px}
+#nav{display:flex;justify-content:space-around;padding:10px}
+#nav button{background:none;border:0;color:var(--t);font-size:20px;cursor:pointer;padding:0 25px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.keys button{height:62px;border-radius:31px;border:0;background:var(--c);color:var(--t);font-size:22px}
+#cc{background:#12151fdd;backdrop-filter:blur(25px);transform:translateY(-100%);z-index:8;padding:60px 20px;color:#fff;gap:14px}
+#cc.on{transform:none}
+#auth{background:var(--bg);z-index:20;padding:90px 26px;gap:6px}
+#sms{position:absolute;top:10px;left:10px;right:10px;background:#fff;color:#111;border-radius:22px;padding:14px;z-index:30;box-shadow:0 8px 30px #0006;transition:.4s;transform:translateY(-150%)}
+#sms.on{transform:none}
+.gone{transform:translateY(-100%)!important}
+#dim{position:absolute;inset:0;background:#000;pointer-events:none;z-index:40;opacity:0}
+#ph{border-radius:56px;border:11px solid #08090c;box-shadow:0 0 0 3px #777c86,0 30px 70px #000a;user-select:none}
+#ph.dark{--c:#1c1c1e}
+#island{position:absolute;top:8px;left:50%;width:108px;height:30px;margin-left:-54px;background:#000;border-radius:20px;z-index:35;pointer-events:none}
+#bar{height:46px;padding:0 30px}
+.ic b{border-radius:15px;box-shadow:inset 0 1px 1px #fff6}
+.ic svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app{padding-top:46px;transform:scale(.1);transition:transform .42s cubic-bezier(.25,1,.3,1),opacity .25s;pointer-events:none}
+#app.on{pointer-events:auto}
+h1{font-size:32px;padding:4px 20px 12px}
+.card{border-radius:12px}
+#nav{justify-content:flex-start;padding:6px 14px 0}
+#nav button{font-size:17px;color:#0a84ff;padding:0}
+#homebar{position:absolute;bottom:0;left:50%;margin-left:-80px;width:160px;height:22px;z-index:15;border:0;background:none;cursor:pointer;touch-action:none}
+#homebar:after{content:"";display:block;height:5px;border-radius:5px;background:#888}
+#app{padding-bottom:12px}#home{padding:56px 18px 28px}
+#url{margin:0 0 8px;text-align:center}
+.ic b{width:62px;height:62px;box-shadow:none;position:relative}.ic{font-weight:500;text-shadow:0 1px 3px #0008}
+#dock .ic{font-size:0}#dock{background:#ffffff38;border-radius:34px}
+#lock #big{font-size:92px!important;font-weight:600;letter-spacing:-2px;padding:0}
+.row{min-height:48px;font-size:16px;cursor:pointer}.row .l{display:flex;align-items:center;gap:12px}
+.si{width:29px;height:29px;border-radius:7px;display:grid;place-items:center}.si svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2}
+.sw{width:50px;height:30px;border-radius:20px;background:#8886;position:relative;flex:none;transition:.25s}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0004;transition:.25s}
+.sw.on{background:#34c759}.sw.on:after{left:22px}
+input[type=range]{padding:0;border:0;accent-color:#0a84ff}
+#ph.bold{font-weight:700}#ph.still *{transition:none!important}
+#keypad{display:grid;grid-template-columns:repeat(3,70px);gap:14px;margin-top:20px}
+#keypad button{height:70px;border-radius:50%;border:0;background:#ffffff33;color:#fff;font-size:28px}
+</style></head><body>
+<div id="ph">
+<div id="island"></div><div id="bar"><span id="time"></span><span id="stat">5G ▮▮▮ 🔋</span></div>
+<div class="layer" id="home"><div class="grid" id="apps"></div><div class="grid" id="dock"></div></div>
+<div class="layer" id="app"><div id="nav"><button onclick="shut()">‹ Home</button></div><h1 id="title"></h1><div id="body"></div></div>
+<div class="layer" id="lock" style="z-index:7;align-items:center;cursor:pointer" onclick="unlock()"><h1 id="big" style="font-size:72px"></h1><p id="date"></p><p style="margin-top:auto;padding-bottom:10px">Swipe up or tap to unlock</p></div>
+<div class="layer" id="cc"></div>
+<div class="layer" id="auth"></div>
+<button id="homebar" aria-label="Go home"></button><div id="sms" role="status"></div><div id="dim"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let S={user:null,set:{},got:[],notes:"",photos:[]};
+try{Object.assign(S,JSON.parse(localStorage.nova||"{}"))}catch(e){}
+const save=()=>{try{localStorage.nova=JSON.stringify(S)}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt()+";");
+let timer,stream,audio,key;
+const clean=()=>{clearInterval(timer);key=null;stream&&stream.getTracks().forEach(t=>t.stop());stream=null};
+const card=h=>`<div class="card">${h}</div>`;
+const row=(a,b,fn)=>`<button class="row" onclick="${fn||''}"><span>${a}</span><span>${b||'›'}</span></button>`;
+const pad='<div style="padding:18px">';
+const WP=["radial-gradient(120% 70% at 20% 15%,#ff9a62,transparent 60%),radial-gradient(100% 80% at 90% 45%,#c23a8c,transparent 65%),#1d1650","radial-gradient(90% 60% at 80% 20%,#7ee0d0,transparent 60%),radial-gradient(120% 70% at 0% 80%,#1565a8,transparent 70%),#04182e","#000"];
+/* sign up / sign in with a simulated code */
+let code,expires,who,mode="Sign up";
+function auth(){$("auth").classList.remove("gone");$("auth").innerHTML=`<h2 style="font-size:32px">${mode}</h2><p>Enter your email or phone number.</p><input id="who" placeholder="Email or phone" value="${esc(S.user||'')}"><button class="p" onclick="send()">Send code</button><button class="row" onclick="mode=mode=='Sign up'?'Sign in':'Sign up';auth()">${mode=='Sign up'?'I already have an account':'Create a new account'}</button><p id="err" role="alert"></p>`}
+function send(){who=who=$("who")?$("who").value.trim():who;
+ if(!/^\S+@\S+\.\S+$|^\+?[\d ()-]{7,}$/.test(who))return $("err").textContent="Enter a full email or phone number.";
+ if(mode=="Sign in"&&who!=S.user)return $("err").textContent="No account found. Create one first.";
+ code=String(Math.floor(100000+Math.random()*900000));expires=Date.now()+120000;
+ $("auth").innerHTML=`<h2>Enter your code</h2><p>Sent to ${esc(who)}</p><input id="code" inputmode="numeric" maxlength="6" placeholder="6 digits"><button class="p" onclick="verify()">Verify</button><button class="row" onclick="send()">Send a new code</button><p id="err" role="alert"></p>`;
+ $("sms").innerHTML=`<b>Messages (demo)</b><br>Your Nova code is <b>${code}</b>`;$("sms").classList.add("on");setTimeout(()=>$("sms").classList.remove("on"),8000)}
+function verify(){if(Date.now()>expires)return $("err").textContent="That code expired. Send a new one.";
+ if($("code").value!=code)return $("err").textContent="Wrong code. Check it and try again.";
+ S.user=who;S.in=true;save();$("sms").classList.remove("on");$("auth").classList.add("gone")}
+
+/* apps: name:[emoji,color,render] */
+const A={
+Phone:["📞","linear-gradient(#6ee67a,#0bbd2c)",()=>{let n="";body(`<h2 id="num" style="text-align:center;height:50px"></h2><div class="keys" style="grid-template-columns:repeat(3,1fr)">${[..."123456789*0#"].map(k=>`<button>${k}</button>`).join("")}</div><p style="text-align:center;margin:14px"><button class="p" id="call">Call</button></p>`);$("body").querySelectorAll(".keys button").forEach(b=>b.onclick=()=>$("num").textContent=n+=b.textContent);$("call").onclick=()=>$("num").textContent=n?"Demo call…":""}],
+Messages:["💬","linear-gradient(#6ee67a,#0bbd2c)",()=>{body(`<div id="chat">${card(pad+"Mom: Call me later</div>")}</div><input id="msg" placeholder="Type, then press Enter">`);$("msg").onkeydown=e=>{if(e.key=="Enter"&&e.target.value){$("chat").innerHTML+=card(pad+"You: "+esc(e.target.value)+"</div>");e.target.value=""}}}],
+Camera:["📷","linear-gradient(#d7d9de,#777b84)",()=>{body(`<video autoplay playsinline muted style="width:100%;border-radius:24px;background:#000;min-height:300px"></video><p style="text-align:center"><button class="p" id="snap">Take photo</button></p><p id="err"></p>`);const v=$("body").querySelector("video");navigator.mediaDevices?.getUserMedia({video:true}).then(s=>{if(!v.isConnected)return s.getTracks().forEach(t=>t.stop());v.srcObject=stream=s}).catch(()=>$("err").textContent="Allow camera access to use this.");$("snap").onclick=()=>{if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=300;c.height=300*v.videoHeight/v.videoWidth;c.getContext("2d").drawImage(v,0,0,c.width,c.height);S.photos=[c.toDataURL("image/jpeg",.7),...S.photos].slice(0,12);save();$("err").textContent="Saved to Photos"}}],
+Photos:["🌄","conic-gradient(#f66,#fc4,#6c6,#4ad,#a6e,#f66)",()=>body(S.photos.map(p=>`<img src="${p}" style="width:33%;border-radius:12px">`).join("")||"No photos yet. Take one with Camera.")],
+Notes:["📝","linear-gradient(#ffd60a 30%,#e9a800)",()=>{body('<textarea rows="18" placeholder="Write a note"></textarea>');const t=$("body").querySelector("textarea");t.value=S.notes;t.oninput=()=>{S.notes=t.value;save()}}],
+Calculator:["🧮","#333",()=>{let x="";body(`<h1 id="out" style="text-align:right">0</h1><div class="keys">${[..."789/456*123-C0=+"].map(k=>`<button>${k}</button>`).join("")}</div>`);$("body").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.textContent;if(k=="C")x="";else if(k=="="){try{x=String(Function("return "+x.replace(/\b0+(?=\d)/g,""))())}catch(e){x=""}}else x+=k;$("out").textContent=x||0})}],
+Clock:["⏱️","#111",()=>{let t=0,on=false;body('<h1 id="sw" style="text-align:center;font-size:64px">0.0</h1><p style="text-align:center"><button class="p" id="go">Start / stop</button></p>');$("go").onclick=()=>on=!on;timer=setInterval(()=>{if(on)$("sw").textContent=(++t/10).toFixed(1)},100)}],
+Calendar:["📅","#e0455a",()=>{const d=new Date(),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();body(card(pad+`<b>${d.toLocaleString("en",{month:"long",year:"numeric"})}</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:12px;text-align:center;margin-top:12px">${"SMTWTFS".split("").map(x=>`<b>${x}</b>`).join("")}${"<i></i>".repeat(new Date(d.getFullYear(),d.getMonth(),1).getDay())}${[...Array(n)].map((_,i)=>`<span style="${i+1==d.getDate()?'color:#2f6bff;font-weight:900':''}">${i+1}</span>`).join("")}</div></div>`))}],
+Weather:["⛅","#3b9be8",()=>body(card(pad+"<h1>−8°</h1>Cloudy (sample data, not live)</div>"))],
+Music:["🎵","linear-gradient(#ff6a7a,#f3214b)",()=>{body(card(row("Play a test tune","▶","tune()")))}],
+Browser:["🌐","linear-gradient(#35c3ff,#0a63e8)",()=>browser()],
+Settings:["⚙️","linear-gradient(#a5a7ad,#54565c)",()=>settings()],
+"Play Store":["▶️","#0f9d8a",()=>store()]
+};
+const EX={
+Snake:["🐍","#3c9a3c",()=>{body('<canvas width="300" height="300" style="width:100%;background:#111;border-radius:20px"></canvas><div class="keys" style="margin-top:10px">'+["←","↑","↓","→"].map(k=>`<button>${k}</button>`).join("")+"</div>");const g=$("body").querySelector("canvas").getContext("2d");let s,d,f;const reset=()=>{s=[[7,7]];d=[1,0];f=[11,7]};reset();const dirs=[[-1,0],[0,-1],[0,1],[1,0]];const turn=i=>{const n=dirs[i];if(n&&(n[0]!=-d[0]||n[1]!=-d[1]))d=n};$("body").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>turn(i));key=e=>turn(["ArrowLeft","ArrowUp","ArrowDown","ArrowRight"].indexOf(e.key));timer=setInterval(()=>{const h=[(s[0][0]+d[0]+15)%15,(s[0][1]+d[1]+15)%15];if(s.some(p=>p+""==h))return reset();s.unshift(h);if(h+""==f)f=[Math.random()*15|0,Math.random()*15|0];else s.pop();g.clearRect(0,0,300,300);g.fillStyle="#f55";g.fillRect(f[0]*20,f[1]*20,19,19);g.fillStyle="#5e5";s.forEach(p=>g.fillRect(p[0]*20,p[1]*20,19,19))},140)}],
+"Dev Tool":["📡","#e86a17",()=>{body(card(["IR remote","NFC reader","Radio scanner"].map(n=>row(n,"Run",`document.getElementById('log').textContent='${n}: simulated, needs real hardware'`)).join(""))+'<p id="log"></p>')}],
+Flashlight:["🔦","#9a8a10",()=>body('<div style="height:400px;background:#fff;border-radius:24px"></div>')],
+Dice:["🎲","#7a4bd1",()=>body('<h1 style="text-align:center;font-size:120px" id="die">🎲</h1><p style="text-align:center"><button class="p" onclick="document.getElementById(\'die\').textContent=1+Math.random()*6|0">Roll</button></p>')]
+};
+const I={
+Phone:'<path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 6c0-1 1-2 2-2z" fill="#fff"/>',
+Messages:'<path d="M12 4c5 0 9 3 9 7s-4 7-9 7h-2l-5 3 1-5c-2-1-3-3-3-5 0-4 4-7 9-7z" fill="#fff"/>',
+Camera:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
+Photos:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="M4 18l6-5 4 3 3-3 4 4"/>',
+Notes:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',
+Calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h0M16 12h0M8 17h0M12 17h0M16 17h0"/>',
+Clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+Calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+Weather:'<circle cx="8" cy="8" r="3"/><path d="M9 19h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9 2 2.5 2.5 0 0 0 1 5z" fill="#fff"/>',
+Music:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+Browser:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18"/>',
+Settings:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+"Play Store":'<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+Snake:'<path d="M4 18h9v-6H8V6h11"/>',
+"Dev Tool":'<circle cx="12" cy="12" r="2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/>',
+Flashlight:'<path d="M8 3h8v4l-2 3v11h-4V10L8 7zM12 13v2"/>',
+Dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h0M15 15h0M12 12h0"/>'};
+const offline=()=>S.set.air||!(S.set.wifi??true);
+const W="https://en.wikipedia.org/w/api.php?format=json&origin=*&action=query&";
+function browser(){if(offline())return body("<p>You’re offline. Turn on Wi-Fi in Settings.</p>");
+body(`<input id="url" aria-label="Search or enter address" placeholder="Search or type a website, then press Enter"><button class="p" id="gobtn">Go</button><div id="res" style="margin-top:12px"><p>Type words to search Wikipedia here, or a site like youtube.com to open it in a new tab.</p></div>`);
+const run=async()=>{const v=$("url").value.trim(),r=$("res");if(!v)return;
+if(/^(https?:\/\/)?[^\s\/]+\.[a-z]{2,}(\/\S*)?$/i.test(v)){const u=/^https?:/i.test(v)?v:"https://"+v;r.innerHTML=`<p><a class="p" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${esc(u)}">Open ${esc(v)}</a></p>`;open(u,"_blank","noopener");return}
+r.textContent="Loading…";try{const j=await(await fetch(W+"list=search&srsearch="+encodeURIComponent(v))).json();const l=j.query.search;
+r.innerHTML=(l.length?card(l.map(x=>`<button class="row" data-id="${x.pageid}"><span><b>${esc(x.title)}</b><br><small>${x.snippet.replace(/<[^>]*>/g,"")}</small></span></button>`).join("")):"<p>No Wikipedia results.</p>")+`<p><a target="_blank" rel="noopener" style="color:#0a84ff" href="https://www.google.com/search?q=${encodeURIComponent(v)}">Search the whole web in a new tab</a></p>`;
+r.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>read(b.dataset.id,r))}catch(x){r.textContent="Couldn’t load. Check your internet and open this file in Chrome or Safari."}};
+$("gobtn").onclick=run;$("url").onkeydown=e=>{if(e.key=="Enter")run()}}
+async function read(id,r){try{const j=await(await fetch(W+"prop=extracts&explaintext=1&exintro=1&pageids="+id)).json(),a=j.query.pages[id];r.innerHTML=card(`<div style="padding:18px;line-height:1.5"><h2>${esc(a.title)}</h2><p>${esc(a.extract).replace(/\n/g,"<br><br>")}</p><p><a target="_blank" rel="noopener" style="color:#0a84ff" href="https://en.wikipedia.org/?curid=${id}">Read the full article</a></p></div>`)}catch(x){r.textContent="Couldn’t load that article."}}
+async function net(){const o=$("net");o.textContent="Checking…";const t=performance.now();try{await fetch(W+"meta=siteinfo",{cache:"no-store"});o.textContent=`Online, replied in ${Math.round(performance.now()-t)} ms`}catch(x){o.textContent="No internet connection"}}
+function body(h){$("body").innerHTML=h}
+function tune(){audio=audio||new AudioContext();audio.resume();[523,659,784,1047,784,659].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.25;o.frequency.value=f;g.gain.value=(S.set.vol??50)/500;o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.22)})}
+function openApp(n,el){clean();if(el){const a=el.getBoundingClientRect(),b=$("ph").getBoundingClientRect();$("app").style.transformOrigin=`${a.x-b.x+a.width/2}px ${a.y-b.y+30}px`}$("title").textContent=n;$("body").scrollTop=0;(A[n]||EX[n])[2]();$("app").classList.add("on")}
+function shut(){clean();$("app").classList.remove("on")}
+function icons(){const all={...A};S.got.forEach(n=>all[n]=EX[n]);const dock=["Phone","Messages","Browser","Camera"];
+ const ic=n=>`<button class="ic" onclick="openApp('${n}',this)"><b style="background:${all[n][1]}"><svg viewBox="0 0 24 24">${I[n]}</svg></b>${n}</button>`;
+ $("apps").innerHTML=Object.keys(all).filter(n=>!dock.includes(n)).map(ic).join("");$("dock").innerHTML=dock.map(ic).join("")}
+function store(){body(card(Object.keys(EX).map(n=>row(EX[n][0]+" "+n,S.got.includes(n)?"Uninstall":"Install",`get('${n}')`)).join("")))}
+function get(n){S.got=S.got.includes(n)?S.got.filter(x=>x!=n):[...S.got,n];save();icons();store()}
+
+/* settings: every option here changes something */
+const on=(k,d)=>S.set[k]??d;
+let cur="Settings";
+const sico=(n,c)=>`<span class="si" style="background:${c}"><svg viewBox="0 0 24 24">${I[n]||I.Settings}</svg></span>`;
+const sw=(label,k,d)=>`<button class="row" role="switch" aria-checked="${on(k,d)}" onclick="set('${k}',${!on(k,d)})"><span>${label}</span><span class="sw ${on(k,d)?'on':''}"></span></button>`;
+const slide=(label,k,min,max,d)=>`<label class="row"><span>${label}</span><input type="range" min="${min}" max="${max}" value="${on(k,d)}" style="margin:0;width:60%" oninput="S.set.${k}=+this.value;save();apply()"></label>`;
+const link=(n,c,v)=>`<button class="row" onclick="page('${n}')"><span class="l">${sico(n,c)}${n}</span><span style="opacity:.5">${v||''} ›</span></button>`;
+function settings(){cur="Settings";$("title").textContent=cur;body(card(row("👤 "+esc(S.user||""),"","page('Account')"))+card(sw("Airplane Mode","air",false)+link("Wi-Fi","#0a84ff",on("wifi",true)&&!on("air")?"On":"Off"))+card(link("Sounds","#ff375f")+link("Notifications","#ff453a"))+card(link("General","#8e8e93")+link("Display","#0a84ff")+link("Wallpaper","#32ade6")+link("Passcode","#34c759",S.set.pin?"On":"Off")+link("Battery","#30b050")))}
+const P={
+"Wi-Fi":()=>card(sw("Wi-Fi","wifi",true))+card(row("Test my real connection",'<span id="net">Tap</span>',"net()"))+"<p>Choose real Wi-Fi networks in your own device’s settings. This switch only affects the phone’s Browser.</p>",
+Sounds:()=>card(slide("Volume","vol",0,100,50)+sw("Tap sounds","clicks",true)+sw("Vibration","vibe",true)+row("Play test tune","▶","tune()")),
+Notifications:()=>card(sw("Show banners","notif",true)+row("Send a test banner","›","notify('Test','Notifications are working')")),
+Display:()=>card(sw("Dark mode","dark",false)+slide("Brightness","bright",30,100,100)+slide("Text size","text",90,130,100)+sw("Bold text","bold",false)+sw("Reduce motion","still",false)+sw("24-hour time","h24",false)),
+Wallpaper:()=>card(WP.map((w,i)=>row(["Sunset","Ocean","Black"][i],!S.pic&&on("wp",0)==i?"✓":"",`S.pic='';set('wp',${i})`)).join(""))+card('<label class="row">Choose your own photo<input type="file" accept="image/*" style="width:45%;margin:0" onchange="pick(this.files[0])"></label>'),
+Passcode:()=>card('<div style="padding:16px"><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit passcode"><button class="p" onclick="setPin()">Set passcode</button><p id="pm"></p></div>'+(S.set.pin?row("Turn passcode off","›","set('pin','')"):"")),
+Battery:()=>card(row("Level",'<span id="lvl">Not available here</span>')+sw("Low Power Mode","low",false)),
+General:()=>card(`<label class="row">Name<input value="${esc(on('name','My Phone'))}" style="width:60%;margin:0" onchange="S.set.name=this.value;save()"></label>`+row("Storage used",Math.ceil(JSON.stringify(S).length/1024)+" KB")+row("Saved photos",S.photos.length)+row("Erase all content","›","page('Erase')")),
+Erase:()=>card('<p style="padding:16px">This deletes your account, photos, notes and settings.</p>'+row("Erase now","›","erase()")),
+Account:()=>card(row(esc(S.user||""),"Signed in")+row("Sign out","›","signout()"))};
+function page(n){cur=n;$("title").textContent=n;body(P[n]()+'<button class="p" onclick="settings()">‹ Settings</button>');if(n=="Battery")navigator.getBattery?.().then(b=>$("lvl")&&($("lvl").textContent=Math.round(b.level*100)+"%"))}
+function set(k,v){S.set[k]=v;save();apply();if($("title").textContent==cur&&$("app").classList.contains("on"))cur=="Settings"?settings():page(cur)}
+function apply(){const s=S.set,c=$("ph").classList;c.toggle("dark",!!s.dark);c.toggle("bold",!!s.bold);c.toggle("still",!!(s.still||s.low));$("ph").style.setProperty("--wp",S.pic?`url(${S.pic}) center/cover`:WP[s.wp||0]);$("dim").style.opacity=Math.min(.75,(100-on("bright",100))/100+(s.low?.1:0));$("body").style.zoom=on("text",100)/100;$("stat").textContent=(s.air?"✈":"▮▮▮"+(on("wifi",true)?" Wi-Fi":" 5G"))+" 🔋";tick()}
+function pick(f){if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.height=800;c.width=800*im.width/im.height;c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.pic=c.toDataURL("image/jpeg",.7);save();apply();URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)}
+function setPin(){const v=$("pin").value;if(!/^\d{4}$/.test(v))return $("pm").textContent="Enter exactly 4 digits.";set("pin",v)}
+function erase(){try{localStorage.removeItem('nova')}catch(e){}location.reload()}
+function notify(t,m){if(!on("notif",true))return;$("sms").innerHTML=`<b>${t}</b><br>${m}`;$("sms").classList.add("on");setTimeout(()=>$("sms").classList.remove("on"),3000)}
+function signout(){S.in=false;save();shut();mode="Sign in";auth()}
+
+/* lock screen and control center */
+function open_(){$("lock").classList.add("gone");$("keypad")?.remove()}
+function unlock(){if(!S.set.pin)return open_();if($("keypad")||$("lock").classList.contains("gone"))return;let n="";const k=document.createElement("div");k.id="keypad";k.onclick=e=>{e.stopPropagation();const d=e.target.dataset.d;if(d==null)return;n+=d;if(n.length==4){if(n==S.set.pin)open_();else{n="";notify("Wrong passcode","Try again")}}};k.innerHTML=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join("");$("lock").appendChild(k)}
+function cc(){const c=$("cc");const t=(l,k,d)=>`<button class="p" style="background:${on(k,d)?'#0a84ff':'#ffffff25'};padding:22px" onclick="set('${k}',${!on(k,d)});cc()">${l}</button>`;c.innerHTML=t("Airplane","air",false)+t("Wi-Fi","wifi",true)+t("Dark mode","dark",false)+t("Low power","low",false)+slide("Brightness","bright",30,100,100)+slide("Volume","vol",0,100,50)+'<button class="p" onclick="$(\'cc\').classList.remove(\'on\');$(\'lock\').classList.remove(\'gone\')">Lock</button><button class="p" onclick="$(\'cc\').classList.remove(\'on\')">Done</button>';c.classList.add("on")}
+$("bar").onclick=()=>{if($("lock").classList.contains("gone"))cc()};
+function beep(f,len){if(!on("vol",50))return;audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=on("vol",50)/1000;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+len)}
+addEventListener("click",e=>{if(e.target.closest("button")){if(on("clicks",true))beep(1200,.02);if(on("vibe",true))navigator.vibrate?.(8)}});
+function tick(){const d=new Date(),t=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:!S.set.h24});$("time").textContent=$("big").textContent=t;$("date").textContent=d.toDateString()}
+onkeydown=e=>key&&key(e);
+let y0=null;
+addEventListener("pointerdown",e=>y0=e.target.closest("#homebar,#lock")?e.clientY:null);
+addEventListener("pointerup",e=>{if(y0!==null&&y0-e.clientY>30){unlock();shut()}y0=null});
+$("homebar").onclick=()=>{$("lock").classList.contains("gone")?shut():unlock()};
+$("lock").style.touchAction="none";
+tick();setInterval(tick,1000);apply();icons();
+
+</script><script>
+let ringer,talk,later;
+const box=document.createElement("div");
+box.className="layer";box.style.cssText="z-index:25;display:none;align-items:center;justify-content:space-between;background:linear-gradient(#2b3350,#0b0d16);color:#fff;padding:90px 30px 70px";
+$("ph").appendChild(box);
+function tone(freqs,at,len){const g=audio.createGain();g.gain.value=(S.set.vol??50)/600;g.connect(audio.destination);freqs.forEach(f=>{const o=audio.createOscillator();o.frequency.value=f;o.connect(g);o.start(audio.currentTime+at);o.stop(audio.currentTime+at+len)})}
+function stopRing(){clearInterval(ringer);clearInterval(talk);ringer=talk=null;audio&&audio.close();audio=null}
+function ring(incoming){stopRing();audio=new AudioContext();audio.resume();
+const go=()=>{if(incoming){[0,.2,.4,.8,1,1.2].forEach((t,i)=>tone([[660,880,1046][i%3]],t,.18));navigator.vibrate?.([400,200,400])}else tone([440,480],0,2)};go();ringer=setInterval(go,incoming?2000:6000)}
+function show(name,state,buttons){box.style.display="flex";box.innerHTML=`<div style="text-align:center"><h1>${esc(name)}</h1><p id="cs">${state}</p></div><div style="display:flex;gap:50px"></div>`;
+buttons.forEach(([label,color,fn])=>{const b=document.createElement("button");b.className="p";b.style.cssText=`background:${color};width:96px;height:96px;border-radius:50%`;b.textContent=label;b.onclick=fn;box.lastChild.appendChild(b)})}
+function hang(){stopRing();box.style.display="none"}
+function connected(name){stopRing();let s=0;show(name,"0:00",[["End","#ff3b30",hang]]);talk=setInterval(()=>{s++;$("cs").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000)}
+function callOut(n){show(n,"Calling… (simulated)",[["End","#ff3b30",hang]]);ring(false);const mine=ringer;setTimeout(()=>{if(ringer===mine)connected(n)},8000)}
+function callMe(name){if(box.style.display=="flex")return;if(S.set.air)return notify("Phone","Airplane Mode is on");show(name,"Incoming call (simulated)",[["Decline","#ff3b30",hang],["Answer","#34c759",()=>connected(name)]]);ring(true)}
+</script><script>
+const letter=t=>`<text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" style="fill:#fff;stroke:none">${t}</text>`;
+function site(n,url,color){I[n]=letter(esc(n[0].toUpperCase()));A[n]=["",color,()=>{body(card(row("Open "+esc(n),"›","")));$("body").querySelector(".row").onclick=()=>open(url);open(url)}]}
+[["YouTube","youtube.com","#e62117"],["Google","google.com","#4285f4"],["TikTok","tiktok.com","#111"],["Snapchat","web.snapchat.com","#c9a800"],["Discord","discord.com/app","#5865f2"],["Chess","lichess.org","#555"],["2048","play2048.co","#d99a3d"],["Games","poki.com","#7a4bd1"]].forEach(x=>site(x[0],"https://"+x[1],x[2]));
+const mine=()=>(S.sites||[]).forEach(s=>site(s.n,s.u,"#177e89"));
+const oldBrowser=browser;
+browser=function(){oldBrowser();if(!$("url"))return;const b=document.createElement("button");b.className="p";b.textContent="Add to home screen";b.style.marginLeft="8px";
+b.onclick=()=>{let v=$("url").value.trim();if(!/\./.test(v)||/\s/.test(v))return notify("Add website","Type an address like example.com first");if(!/^https?:/i.test(v))v="https://"+v;let n;try{n=new URL(v).hostname.replace("www.","").split(".")[0].replace(/[^a-z0-9-]/gi,"")}catch(x){return}if(!n||A[n])return notify("Add website","That one is already there");S.sites=[...(S.sites||[]),{n,u:v}];save();site(n,v,"#177e89");icons();notify("Added",n+" is on your home screen")};$("gobtn").after(b)};
+mine();icons();
+</script><script>
+function fileApp(f){I[f.n]=letter(esc(f.n[0].toUpperCase()));A[f.n]=["","#5856d6",()=>{body('<iframe sandbox="allow-scripts" title="App" style="width:100%;height:100%;border:0;border-radius:12px;background:#fff"></iframe>');$("body").querySelector("iframe").srcdoc=f.code}]}
+(S.files||[]).forEach(fileApp);icons();
+const plainStore=store;store=()=>{plainStore();const l=document.createElement("label");l.className="card row";l.innerHTML='Install an app file (.html)<input type="file" accept=".html,.htm" style="width:45%;margin:0">';$("body").appendChild(l);
+l.querySelector("input").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1e6)return notify("Too big","Use a file under 1 MB");const n=f.name.replace(/\.html?$/i,"").replace(/[^\w -]/g,"").slice(0,14)||"App";if(A[n])return notify("Install","An app with that name exists");const app={n,code:await f.text()};S.files=[...(S.files||[]),app];
+try{localStorage.nova=JSON.stringify(S)}catch(x){S.files.pop();return notify("Storage full","Couldn’t install it")}fileApp(app);icons();notify("Installed",esc(n))}};
+</script>
+<script>
+const page1=(css,html,js)=>`<meta charset="utf-8"><style>body{margin:0;font:18px sans-serif;text-align:center;background:#111;color:#fff;padding:14px}button{font:inherit;border:0;border-radius:14px;padding:14px;background:#0a84ff;color:#fff}${css}</style>${html}<script>${js}<\/script>`;
+const SHOP={
+"Tic Tac Toe":page1("#g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#g button{height:90px;font-size:40px}","<h2 id=m>X goes first</h2><div id=g></div><p><button id=r>New game</button></p>",
+`let t,over;const W=["012","345","678","036","147","258","048","246"];function start(){t="X";over=false;m.textContent="X goes first";g.innerHTML="";for(let i=0;i<9;i++){const b=document.createElement("button");b.onclick=()=>{if(b.textContent||over)return;b.textContent=t;const c=[...g.children];if(W.some(w=>[...w].every(k=>c[k].textContent===t))){over=true;m.textContent=t+" wins"}else if(c.every(x=>x.textContent))m.textContent="Draw";else{t=t==="X"?"O":"X";m.textContent=t+"'s turn"}};g.append(b)}}r.onclick=start;start()`),
+"Draw":page1("canvas{background:#fff;border-radius:14px;touch-action:none}","<canvas id=c width=300 height=420></canvas><p><input type=color id=k value=#ff3b30> <button id=x>Clear</button></p>",
+`const d=c.getContext("2d");let on;c.onpointerdown=e=>{on=true;d.beginPath();d.moveTo(e.offsetX,e.offsetY)};onpointerup=()=>on=false;c.onpointermove=e=>{if(!on)return;d.strokeStyle=k.value;d.lineWidth=5;d.lineCap="round";d.lineTo(e.offsetX,e.offsetY);d.stroke()};x.onclick=()=>d.clearRect(0,0,300,420)`),
+"Tap Race":page1("#b{width:220px;height:220px;border-radius:50%;font-size:30px}","<h2 id=m>Tap as fast as you can for 10 seconds</h2><button id=b>Tap!</button>",
+`let n=0,run;b.onclick=()=>{if(!run){n=0;run=setTimeout(()=>{run=0;b.disabled=true;m.textContent="Score: "+n;setTimeout(()=>b.disabled=false,1500)},10000)}m.textContent=++n}`)};
+const addApp=(n)=>{const f={n,code:SHOP[n]};S.files=[...(S.files||[]),f];save();fileApp(f);icons()};
+const oldStore=store;store=()=>{oldStore();const d=document.createElement("div");d.className="card";d.innerHTML=Object.keys(SHOP).map(n=>`<button class="row"><span>${n}</span><span>${(S.files||[]).some(f=>f.n===n)?"Uninstall":"Install"}</span></button>`).join("");$("body").prepend(d);
+d.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{const n=Object.keys(SHOP)[i];if((S.files||[]).some(f=>f.n===n)){S.files=S.files.filter(f=>f.n!==n);delete A[n];save();icons()}else addApp(n);store()})};
+</script>
+<script>
+const basicClock=A.Clock[2];
+let cdEnd=0;
+A.Clock[2]=()=>{basicClock();const w=document.createElement("div");
+w.innerHTML=`<h3>Alarm</h3><input id="at" type="time" value="${S.alarm||""}"><button class="p" id="aon">Set alarm</button> <button class="p" id="aoff">Turn off</button><p id="as">${S.alarm?"Alarm set for "+S.alarm:"No alarm set"}</p><h3>Timer</h3><input id="mins" type="number" min="1" max="999" placeholder="Minutes"><button class="p" id="cd">Start timer</button> <button class="p" id="cx">Cancel</button><p id="cs2">${cdEnd?"Timer running":""}</p>`;$("body").appendChild(w);
+$("aon").onclick=()=>{if(!$("at").value)return;S.alarm=$("at").value;S.rang="";save();$("as").textContent="Alarm set for "+S.alarm};
+$("aoff").onclick=()=>{S.alarm="";save();$("as").textContent="No alarm set"};
+$("cd").onclick=()=>{const m=+$("mins").value;if(!(m>0&&m<1000))return;cdEnd=Date.now()+m*60000;$("cs2").textContent="Timer running"};
+$("cx").onclick=()=>{cdEnd=0;$("cs2").textContent=""}};
+function goOff(title){if(box.style.display==="flex")return false;show(title,new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),[["Stop","#ff9500",hang]]);ring(true);return true}
+setInterval(()=>{const d=new Date(),t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),day=d.toDateString()+t;
+if(S.alarm===t&&S.rang!==day&&goOff("Alarm")){S.rang=day;save()}
+if(cdEnd&&Date.now()>=cdEnd&&goOff("Time’s up"))cdEnd=0;
+const c=$("cs2");if(c&&cdEnd){const l=Math.max(0,Math.ceil((cdEnd-Date.now())/1000));c.textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0")+" left"}},1000);
+</script>
+<script>
+let tok=localStorage.nt||"",me=null,NW={contacts:[],msgs:[]},wlast=0,wsig=[],wst="idle",wother,wpc,wmic,woff,wsince,wchat=null,wRun=0;
+const wau=document.createElement("audio");wau.autoplay=true;document.body.appendChild(wau);
+const fmtN=n=>"+"+n.slice(0,3)+" "+n.slice(3,6)+" "+n.slice(6),known={},wlabel=n=>{const c=NW.contacts.find(c=>c.number===n);return(c&&(c.label||c.name))||known[n]||fmtN(n)};
+async function web(p,b){let r;try{r=await fetch("/api/"+p,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify(b||{})})}catch(e){return{error:"Can’t reach the server."}}
+const j=await r.json().catch(()=>({error:"Server error"}));if(r.status===401&&tok){tok=localStorage.nt="";me=null;wAuth()}return j}
+function wAuth(mode="Log in"){const a=$("auth");a.classList.remove("gone");a.innerHTML=`<h2 style="font-size:32px">${mode}</h2><p>${mode==="Sign up"?"Pick a name and password. You get a Nova number.":"Use your Nova number and password."}</p><input id="wa" maxlength="20" placeholder="${mode==="Sign up"?"Your name":"Your number (+999…)"}"><input id="wb" type="password" placeholder="Password (8+ characters)"><button class="p" id="wgo">${mode}</button><button class="row" id="wsw">${mode==="Sign up"?"I already have an account":"Create an account"}</button><p id="err" role="alert"></p>`;
+$("wsw").onclick=()=>wAuth(mode==="Sign up"?"Log in":"Sign up");
+$("wgo").onclick=async()=>{$("err").textContent="Working…";const sign=mode==="Sign up",j=await web(sign?"signup":"login",sign?{name:$("wa").value,password:$("wb").value}:{number:$("wa").value,password:$("wb").value});if(j.error)return $("err").textContent=j.error;tok=localStorage.nt=j.token;if(sign)alert("Your Nova number is "+fmtN(j.number)+". Write it down; people call you on it.");wBoot()}}
+async function wBoot(){if(!tok)return wAuth("Sign up");const j=await web("state");if(j.error)return wAuth("Log in");me=j.me;NW=j;wlast=Math.max(0,...j.msgs.map(m=>m.id));S.user=fmtN(me.number);$("auth").classList.add("gone");icons();
+if(!wRun){wRun=1;wPoll()}if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}
+function wNote(t,b){if(document.hidden&&"Notification"in window&&Notification.permission==="granted")new Notification(t,{body:b})}
+async function wPoll(){if(!me){wRun=0;return}const out=wsig.splice(0),j=await web("poll",{since:wlast,send:out});
+if(!j.error){for(const m of j.msgs){wlast=Math.max(wlast,m.id);NW.msgs.push(m);if(m.from!==me.number){notify(esc(wlabel(m.from)),esc(m.text));wNote(wlabel(m.from),m.text)}if(wchat&&$("log"))wDraw()}
+for(const s of j.signals)await wGot(s);if((wst==="ringing"||wst==="calling")&&Date.now()-wsince>30000)wEnd(true)}else wsig.unshift(...out);setTimeout(wPoll,1000)}
+function wRecent(n,k){S.recents=[{n,k,t:new Date().toLocaleString()},...(S.recents||[])].slice(0,30);save()}
+function wEnd(tell){if(tell&&wother)wsig.push({to:wother,msg:{type:"bye"}});wpc&&wpc.close();wmic&&wmic.getTracks().forEach(t=>t.stop());wpc=wmic=wother=null;wst="idle";hang()}
+async function wPeer(){wmic=await navigator.mediaDevices.getUserMedia({audio:true});const c=wpc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});wmic.getTracks().forEach(t=>c.addTrack(t,wmic));c.ontrack=e=>wau.srcObject=e.streams[0];return c}
+const wIce=c=>new Promise(r=>{if(c.iceGatheringState==="complete")return r();c.onicegatheringstatechange=()=>c.iceGatheringState==="complete"&&r();setTimeout(r,4000)});
+const wHang=["End","#ff3b30",()=>wEnd(true)];
+async function wCall(n){if(wst!=="idle"||box.style.display==="flex")return;n=n.replace(/\D/g,"");if(n.length===7)n="999"+n;wst="calling";wother=n;wsince=Date.now();wRecent(n,"Outgoing");show(wlabel(n),"Calling…",[wHang]);ring(false);
+try{const c=await wPeer();await c.setLocalDescription(await c.createOffer());await wIce(c);if(c===wpc)wsig.push({to:n,msg:{type:"offer",sdp:c.localDescription}})}catch(e){wEnd(true);notify("Call","Couldn’t use the microphone")}}
+function wTalk(){stopRing();wst="talking";show(wlabel(wother),"0:00",[["Mute","#555",e=>{const t=wmic.getAudioTracks()[0];t.enabled=!t.enabled;e.target.textContent=t.enabled?"Mute":"Unmute"}],wHang]);let s=0;talk=setInterval(()=>{s++;$("cs").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000)}
+async function wAnswer(){stopRing();wst="connecting";show(wlabel(wother),"Connecting…",[wHang]);try{const c=await wPeer();await c.setRemoteDescription(woff);await c.setLocalDescription(await c.createAnswer());await wIce(c);if(c!==wpc)return;wsig.push({to:wother,msg:{type:"answer",sdp:c.localDescription}});wTalk()}catch(e){wEnd(true)}}
+async function wGot(s){const t=s.msg.type;if(t==="offer"){if(wst!=="idle"||box.style.display==="flex")return wsig.push({to:s.from,msg:{type:"bye"}});wst="ringing";wother=s.from;woff=s.msg.sdp;wsince=Date.now();wRecent(s.from,"Incoming");show(wlabel(s.from),"Incoming call",[["Decline","#ff3b30",()=>wEnd(true)],["Answer","#34c759",wAnswer]]);ring(true);wNote("Incoming call",wlabel(s.from))}
+else if(s.from===wother){if(t==="answer"){try{await wpc.setRemoteDescription(s.msg.sdp);wTalk()}catch(e){wEnd(true)}}else wEnd(false)}}
+function wPhone(tab){tab=tab||"Contacts";clean();let h="";
+if(tab==="Contacts")h='<button class="p" id="add">Add a contact</button>'+card(NW.contacts.map((c,i)=>`<div class="row"><span>${esc(c.label||fmtN(c.number))}<br><small>${fmtN(c.number)}</small></span><span><button class="p" data-c="${i}">📞</button> <button class="p" data-m="${i}">💬</button></span></div>`).join("")||'<div style="padding:16px">No contacts yet.</div>');
+if(tab==="Keypad")h='<h2 id="num" style="text-align:center;height:40px"></h2><div class="keys" style="grid-template-columns:repeat(3,1fr)">'+[..."123456789*0⌫"].map(k=>`<button>${k}</button>`).join("")+'</div><p style="text-align:center"><button class="p" id="dial">Call</button></p>';
+if(tab==="Recents")h=card((S.recents||[]).map(c=>row(esc(wlabel(c.n))+" · "+c.k,"<small>"+c.t+"</small>")).join("")||'<div style="padding:16px">No calls yet.</div>');
+if(tab==="Me")h=card(row("Your number",fmtN(me.number))+row("Name",esc(me.name)))+'<button class="p" id="blk">Block a number</button>';
+body('<div style="display:flex;gap:6px;margin-bottom:10px">'+["Contacts","Keypad","Recents","Me"].map(n=>`<button class="p" data-t="${n}" style="flex:1;padding:8px;${n===tab?"":"background:#8883"}">${n}</button>`).join("")+"</div>"+h);
+$("body").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>wPhone(b.dataset.t));
+$("body").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>wCall(NW.contacts[b.dataset.c].number));$("body").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{openApp("Messages");wOpen(NW.contacts[b.dataset.m].number)});
+if($("add"))$("add").onclick=async()=>{const n=prompt("Their Nova number (+999…)");if(!n)return;const j=await web("contact",{number:n,label:prompt("Name for them")||""});if(j.error)notify("Contact",esc(j.error));else{NW.contacts=j.contacts;wPhone("Contacts")}};
+if($("dial")){let n="";$("body").querySelectorAll(".keys button").forEach(b=>b.onclick=()=>{n=b.textContent==="⌫"?n.slice(0,-1):(n+b.textContent).slice(0,12);$("num").textContent=n});$("dial").onclick=()=>n&&wCall(n)}
+if($("blk"))$("blk").onclick=async()=>{const n=prompt("Number to block");if(n){const j=await web("block",{number:n});notify("Block",j.error||"Blocked")}}}
+A.Phone[2]=()=>wPhone("Contacts");
+function wDraw(){const l=NW.msgs.filter(m=>m.from===wchat||m.to===wchat);$("log").innerHTML=l.map(m=>{const mine=m.from===me.number;return `<div style="width:fit-content;max-width:80%;padding:10px 14px;border-radius:20px;margin:5px 0 5px ${mine?"auto":"0"};background:${mine?"#0a84ff":"var(--c)"};color:${mine?"#fff":"var(--t)"}">${esc(m.text)}</div>`}).join("")||"<p>No messages yet.</p>";$("body").scrollTop=1e6}
+function wOpen(n){wchat=n;$("title").textContent=wlabel(n);body('<div id="log"></div><input id="msg" maxlength="1000" placeholder="Message, then press Enter">');wDraw();$("msg").onkeydown=async e=>{const t=e.target.value.trim();if(e.key!=="Enter"||!t)return;e.target.value="";const j=await web("send",{to:n,text:t});if(j.error)notify("Not sent",esc(j.error))}}
+A.Messages[2]=()=>{wchat=null;clean();const ns=[...new Set([...NW.msgs.map(m=>m.from===me.number?m.to:m.from).reverse(),...NW.contacts.map(c=>c.number)])];
+body(ns.length?card(ns.map(n=>`<button class="row" data-n="${n}"><span>💬 ${esc(wlabel(n))}</span></button>`).join("")):'<div style="padding:16px">No chats yet. Add a contact in Phone.</div>');$("body").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>wOpen(b.dataset.n))};
+signout=async()=>{await web("logout");tok=localStorage.nt="";me=null;S.user="";save();shut();wAuth("Log in")};
+wBoot();
+</script>
+<script>
+const web0=web;web=async(p,b)=>{const j=await web0(p,b);if(j&&j.names)Object.assign(known,j.names);if(j&&j.groups)NW.groups=j.groups;return j};
+const wperson=c=>c.label||c.name||fmtN(c.number);
+function wAuth(mode="Log in"){const a=$("auth"),su=mode==="Sign up";a.classList.remove("gone");
+a.innerHTML=`<h2 style="font-size:32px">${mode}</h2><p>${su?"Your username can’t be changed later. Friends add you with it.":"Use your username or number."}</p>${su?'<input id="wa" maxlength="20" placeholder="Your name">':""}<input id="wu" maxlength="20" autocapitalize="none" placeholder="${su?"Pick a username":"Username or number"}"><input id="wb" type="password" placeholder="Password (8+ characters)"><button class="p" id="wgo">${mode}</button><button class="row" id="wsw">${su?"I already have an account":"Create an account"}</button><p id="err" role="alert"></p>`;
+$("wsw").onclick=()=>wAuth(su?"Log in":"Sign up");
+$("wgo").onclick=async()=>{$("err").textContent="Working…";const j=await web(su?"signup":"login",su?{name:$("wa").value,username:$("wu").value,password:$("wb").value}:{number:$("wu").value,password:$("wb").value});if(j.error)return $("err").textContent=j.error;tok=localStorage.nt=j.token;if(su)alert("Welcome! Your username is @"+$("wu").value.trim().replace(/^@/,"").toLowerCase()+" and your Nova number is "+fmtN(j.number)+".");wBoot()}}
+function wPhone(tab){tab=tab||"Contacts";clean();let h="";
+if(tab==="Contacts")h='<button class="p" id="addp">Add people</button>'+card(NW.contacts.map((c,i)=>`<div class="row"><span>${esc(wperson(c))}<br><small>${c.username?"@"+esc(c.username)+" · ":""}${fmtN(c.number)}</small></span><span><button class="p" data-c="${i}">📞</button> <button class="p" data-m="${i}">💬</button> <button class="p" data-r="${i}">✏️</button></span></div>`).join("")||'<div style="padding:16px">No contacts yet. Tap Add people.</div>');
+if(tab==="Keypad")h='<h2 id="num" style="text-align:center;height:40px"></h2><div class="keys" style="grid-template-columns:repeat(3,1fr)">'+[..."123456789*0⌫"].map(k=>`<button>${k}</button>`).join("")+'</div><p style="text-align:center"><button class="p" id="dial">Call</button></p>';
+if(tab==="Recents")h=card((S.recents||[]).map(c=>row(esc(wlabel(c.n))+" · "+c.k,"<small>"+c.t+"</small>")).join("")||'<div style="padding:16px">No calls yet.</div>');
+if(tab==="Me")h=card(row("Name",esc(me.name))+row("Username","@"+esc(me.username||"(none)"))+row("Number",fmtN(me.number)))+'<button class="p" id="nm">Change my display name</button> <button class="p" id="blk">Block a number</button>';
+body('<div style="display:flex;gap:6px;margin-bottom:10px">'+["Contacts","Keypad","Recents","Me"].map(n=>`<button class="p" data-t="${n}" style="flex:1;padding:8px;${n===tab?"":"background:#8883"}">${n}</button>`).join("")+"</div>"+h);
+const q=s=>$("body").querySelectorAll(s);q("[data-t]").forEach(b=>b.onclick=()=>wPhone(b.dataset.t));
+q("[data-c]").forEach(b=>b.onclick=()=>wCall(NW.contacts[b.dataset.c].number));q("[data-m]").forEach(b=>b.onclick=()=>{openApp("Messages");wOpen(NW.contacts[b.dataset.m].number)});
+q("[data-r]").forEach(b=>b.onclick=async()=>{const c=NW.contacts[b.dataset.r],n=prompt("Name for this contact",wperson(c));if(!n)return;const j=await web("contact",{number:c.number,label:n.slice(0,20)});if(!j.error){NW.contacts=j.contacts;wPhone("Contacts")}});
+if($("addp"))$("addp").onclick=()=>openApp("Friends");
+if($("dial")){let n="";q(".keys button").forEach(b=>b.onclick=()=>{n=b.textContent==="⌫"?n.slice(0,-1):(n+b.textContent).slice(0,12);$("num").textContent=n});$("dial").onclick=()=>n&&wCall(n)}
+if($("nm"))$("nm").onclick=async()=>{const n=prompt("Display name",me.name);if(!n)return;const j=await web("profile",{name:n});if(j.error)return notify("Name",esc(j.error));me.name=n.trim().slice(0,20);wPhone("Me")};
+if($("blk"))$("blk").onclick=async()=>{const n=prompt("Number to block");if(n){const j=await web("block",{number:n});notify("Block",j.error||"Blocked")}}}
+A.Phone[2]=()=>wPhone("Contacts");
+I.Friends='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M18 8v6M15 11h6"/>';
+A.Friends=["","linear-gradient(#ffd60a,#ff9f0a)",()=>{body(card(`<div style="padding:16px">Your username<h2>@${esc(me.username||"")}</h2><small>Friends type this to add you. It can’t be changed.</small></div>`)+'<input id="fq" placeholder="Add by username or number"><button class="p" id="ff">Find</button><div id="fr"></div>');
+$("ff").onclick=async()=>{const j=await web("find",{q:$("fq").value});if(j.error)return $("fr").innerHTML=`<p>${esc(j.error)}</p>`;const u=j.user,has=NW.contacts.some(c=>c.number===u.number);
+$("fr").innerHTML=card(`<div class="row"><span>${esc(u.name)}<br><small>@${esc(u.username)}</small></span><button class="p" id="fa">${has?"Added":"Add"}</button></div>`);
+$("fa").onclick=async()=>{if(has)return;const r=await web("contact",{number:u.number,label:u.name});if(r.error)return notify("Add",esc(r.error));NW.contacts=r.contacts;$("fa").textContent="Added"}}}];
+icons();
+function pickPeople(title,done,ask){body(`<h3>${esc(title)}</h3>${ask?'<input id="gn" maxlength="30" placeholder="Group name">':""}`+card(NW.contacts.map((c,i)=>`<label class="row"><span>${esc(wperson(c))}</span><input type="checkbox" data-i="${i}" style="width:auto;margin:0"></label>`).join("")||'<div style="padding:16px">Add friends first.</div>')+'<button class="p" id="pk">Done</button>');
+$("pk").onclick=()=>done([...$("body").querySelectorAll("[data-i]:checked")].map(b=>NW.contacts[b.dataset.i].number),ask?$("gn").value:"")}
+const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" style="color:inherit;text-decoration:underline">${u}</a>`);
+function wDraw(){const g=wchat.startsWith("g:"),id=g?+wchat.slice(2):0,l=NW.msgs.filter(m=>g?m.gid===id:!m.gid&&(m.from===wchat||m.to===wchat));
+$("log").innerHTML=l.map(m=>{const mine=m.from===me.number;return `<div style="width:fit-content;max-width:80%;padding:10px 14px;border-radius:20px;margin:5px 0 5px ${mine?"auto":"0"};background:${mine?"#0a84ff":"var(--c)"};color:${mine?"#fff":"var(--t)"}">${g&&!mine?`<small><b>${esc(wlabel(m.from))}</b></small><br>`:""}${linkify(m.text)}</div>`}).join("")||"<p>No messages yet.</p>";$("body").scrollTop=1e6}
+function wOpen(n){wchat=n;const g=n.startsWith("g:")?(NW.groups||[]).find(x=>x.id===+n.slice(2)):null;$("title").textContent=g?g.name:wlabel(n);
+body((g?'<button class="p" id="gadd">Add people</button>':"")+'<div id="log"></div><input id="msg" maxlength="1000" placeholder="Message, then press Enter">');wDraw();
+if(g)$("gadd").onclick=()=>pickPeople("Add to "+g.name,async nums=>{const j=await web("group_add",{gid:g.id,members:nums});if(j.error)notify("Group",esc(j.error));wOpen(n)});
+$("msg").onkeydown=async e=>{const t=e.target.value.trim();if(e.key!=="Enter"||!t)return;e.target.value="";const j=await web("send",g?{gid:g.id,text:t}:{to:n,text:t});if(j.error)notify("Not sent",esc(j.error))}}
+A.Messages[2]=()=>{wchat=null;clean();const ppl=[...new Set([...NW.msgs.filter(m=>!m.gid).map(m=>m.from===me.number?m.to:m.from).reverse(),...NW.contacts.map(c=>c.number)])];
+body('<button class="p" id="ng">New group</button>'+card([...(NW.groups||[]).map(g=>`<button class="row" data-n="g:${g.id}"><span>👥 ${esc(g.name)}</span></button>`),...ppl.map(n=>`<button class="row" data-n="${n}"><span>💬 ${esc(wlabel(n))}</span></button>`)].join("")||'<div style="padding:16px">No chats yet. Tap Add people in Phone.</div>'));
+$("body").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>wOpen(b.dataset.n));
+$("ng").onclick=()=>pickPeople("New group",async(nums,name)=>{const j=await web("group_new",{name,members:nums});if(j.error)return notify("Group",esc(j.error));wOpen("g:"+j.gid)},true)};
+/* every link opens inside the phone */
+const rawOpen=window.open.bind(window);
+function inPhone(u){document.getElementById("viewer")?.remove();const l=document.createElement("div");l.id="viewer";l.className="layer";l.style.cssText="z-index:26;background:#fff;color:#000";
+l.innerHTML='<div style="padding:50px 12px 8px;display:flex;gap:8px;align-items:center;background:#f2f2f7"><button class="p" id="vc">Close</button><span id="vu" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px"></span><button class="p" id="vo" style="background:#8e8e93">Open in tab</button></div><iframe sandbox="allow-scripts allow-forms allow-same-origin allow-popups" referrerpolicy="no-referrer" style="flex:1;border:0"></iframe><p style="font-size:12px;padding:6px 12px;margin:0;background:#f2f2f7">Blank? That site doesn’t allow being shown here. Use Open in tab.</p>';
+$("ph").appendChild(l);$("vu").textContent=u;l.querySelector("iframe").src=u;$("vc").onclick=()=>l.remove();$("vo").onclick=()=>rawOpen(u,"_blank","noopener")}
+window.open=u=>{if(/^https?:/i.test(String(u)))inPhone(String(u))};
+addEventListener("click",e=>{const a=e.target.closest("a[href]");if(a&&/^https?:/i.test(a.href)){e.preventDefault();inPhone(a.href)}},true);
+/* installable app */
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+const mq=document.createElement("style");mq.textContent="@media(max-width:520px){body{display:block}#ph{width:100vw;height:100dvh;border:0;border-radius:0}}";document.head.appendChild(mq);
+if(!tok)wAuth("Sign up");
+</script>
+</body></html>
